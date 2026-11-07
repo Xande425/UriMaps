@@ -4,12 +4,27 @@ const origemInput = document.getElementById("origem");
 const destinoInput = document.getElementById("destino");
 const botaoRota = document.getElementById("btn-rota");
 
+const mensagemRota = document.getElementById("mensagem-rota");
+
 const botaoInverter = document.getElementById("btn-inverter");
+const botaoCentralizar = document.getElementById("btn-centralizar");
 
 const caminhoTexto = document.getElementById("caminho");
 
 const distanciaElemento = document.getElementById("distancia");
 const tempoElemento = document.getElementById("tempo");
+
+// Exibe uma mensagem de erro no formulário
+function mostrarErro(mensagem) {
+    mensagemRota.textContent = mensagem;
+    mensagemRota.hidden = false;
+}
+
+// Esconde a mensagem de erro
+function esconderErro() {
+    mensagemRota.textContent = "";
+    mensagemRota.hidden = true;
+}
 
 // Inicialização do mapa
 
@@ -23,6 +38,20 @@ const map = L.map('map', {
     [-27.6137189, -52.2282240],
     17
 );
+
+// Botão para centralizar o mapa
+
+botaoCentralizar.addEventListener("click", function() {
+
+    map.setView(
+        [-27.6137189, -52.2282240],
+        17,
+        {
+            animate: true
+        }
+    );
+
+});
 
 L.tileLayer(
     "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
@@ -73,6 +102,7 @@ const locais = {
 
     "Saída B": [-27.6138368, -52.2267627]
 };
+
 
 // Define os limites do mapa com base nos locais cadastrados
 
@@ -324,6 +354,45 @@ const grafo = {
     "Saída B": {}
 };
 
+// ARESTAS PERMANENTES DO GRAFO
+
+const arestasDesenhadas = new Set();
+
+for (const origem in grafo) {
+
+    for (const destino in grafo[origem]) {
+
+        // Evita desenhar a mesma ligação duas vezes
+        const chave = [origem, destino].sort().join(" - ");
+
+        if (arestasDesenhadas.has(chave)) {
+            continue;
+        }
+
+        // Confere se os dois pontos possuem coordenadas
+        if (!locais[origem] || !locais[destino]) {
+            console.warn("Coordenadas não encontradas:", origem, destino);
+            continue;
+        }
+
+        arestasDesenhadas.add(chave);
+
+        // Desenha a aresta permanente
+        L.polyline(
+            [
+                locais[origem],
+                locais[destino]
+            ],
+            {
+                color: "#d1e8f5",
+                weight: 1.5,
+                opacity: 0.5,
+                interactive: false
+            }
+        ).addTo(map);
+    }
+}
+
 
 function dijkstra(grafo, origem, destino) {
 
@@ -438,12 +507,18 @@ botaoInverter.addEventListener("click", function() {
     origemInput.value = destinoInput.value;
     destinoInput.value = origemAtual;
 
+    //Esconde as mensagens antigas
+    esconderErro();
+
     // Limpa a rota anterior
     limparRotaAnterior();
 
 });
 
 botaoRota.addEventListener("click", function() {
+
+    // Esconde mensagens de erro antigas
+    esconderErro();
 
     // Limpa o resultado anterior
     limparRotaAnterior();
@@ -455,7 +530,7 @@ botaoRota.addEventListener("click", function() {
     // Verifica se os campos estão vazios
     if (origemDigitada === "" || destinoDigitado === "") {
 
-        alert("Por favor, preencha os campos de origem e destino.");
+        mostrarErro("Por favor, preencha os campos de origem e destino.");
 
         return;
     }
@@ -474,7 +549,7 @@ botaoRota.addEventListener("click", function() {
     // Verifica se os locais existem
     if (!origem || !destino) {
 
-        alert("Origem ou destino não encontrado.");
+        mostrarErro("Origem ou destino não encontrado.");
 
         return;
     }
@@ -482,7 +557,7 @@ botaoRota.addEventListener("click", function() {
     // Verifica se origem e destino são iguais
     if (origem === destino) {
 
-        alert("A origem e o destino são iguais!");
+        mostrarErro("A origem e o destino são iguais!");
 
         return;
     }
@@ -498,7 +573,7 @@ botaoRota.addEventListener("click", function() {
     // Verifica se existe caminho
     if (resultado.distancia === Infinity) {
 
-        alert("Não existe um caminho disponível entre esses locais.");
+        mostrarErro("Não existe um caminho disponível entre esses locais.");
 
         return;
     }
