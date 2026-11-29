@@ -462,3 +462,84 @@ footer {
     content: "⚠";
     margin-right: 8px;
 }
+
+/* Política de Privacidade */
+
+.link-privacidade {
+    color: inherit;
+    font-size: 13px;
+    text-decoration: underline;
+    transition: opacity 0.2s;
+}
+
+.link-privacidade:hover {
+    opacity: 0.7;
+}
+
+.pagina-privacidade {
+    height: auto;
+    min-height: 100vh;
+    overflow: auto;
+}
+
+.conteudo-privacidade {
+    display: block;
+    width: 90%;
+    max-width: 850px;
+    height: auto;
+    box-sizing: border-box;
+    margin: 30px auto;
+    padding: 35px;
+    background-color: #ffffff;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+.conteudo-privacidade h2 {
+    color: #0b5fa5;
+    font-size: 26px;
+    margin-bottom: 10px;
+}
+
+.conteudo-privacidade h3 {
+    color: #0b5fa5;
+    font-size: 18px;
+    margin-top: 25px;
+    margin-bottom: 10px;
+}
+
+.conteudo-privacidade p {
+    color: #444444;
+    font-size: 15px;
+    line-height: 1.8;
+    margin-bottom: 12px;
+}
+
+.botao-voltar {
+    display: inline-block;
+    background-color: #0b5fa5;
+    color: #ffffff;
+    padding: 12px 22px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    margin-top: 25px;
+    transition: background-color 0.2s;
+}
+
+.botao-voltar:hover {
+    background-color: #08477d;
+}
+
+@media (max-width: 600px) {
+    .conteudo-privacidade {
+        width: 94%;
+        margin: 15px auto;
+        padding: 20px;
+    }
+
+    .conteudo-privacidade h2 {
+        font-size: 22px;
+    }
+}
